@@ -1,0 +1,119 @@
+name: Shared Ledger CI
+
+on:
+  push:
+    branches: [main, dev, test]
+  pull_request:
+    branches: [main, dev, test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: shared-ledger-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.7'
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib/core lib/features lib/main.dart test integration_test tool
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub --coverage
+      - run: dart run tool/check_coverage.dart
+      - name: Configure Maven Central mirror
+        run: install -D tool/ci_maven_repositories.init.gradle ~/.gradle/init.d/central-mirror.gradle
+      - run: flutter build apk --debug --no-pub
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: shared-ledger-android-debug
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
+        with:
+          flutter-version: '3.47.7'
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Configure Maven Central mirror
+        run: install -D tool/ci_maven_repositories.init.gradle ~/.gradle/init.d/central-mirror.gradle
+      - name: Test MongoDB and start the fixture API
+        run: |
+          npm --prefix backend ci
+          export MONGODB_URI='mongodb://127.0.0.1:12718/?replicaSet=ledger-rs&directConnection=true'
+          export MONGODB_DB=shared_ledger_ci
+          docker compose -p shared-ledger-ci -f backend/compose.yml up -d
+          ready=0
+          for attempt in {1..30}; do
+            if docker compose -p shared-ledger-ci -f backend/compose.yml exec -T mongo \
+              mongosh --quiet --eval "try { rs.status().ok } catch { rs.initiate({_id:'ledger-rs',members:[{_id:0,host:'127.0.0.1:27017'}]}).ok }" &&
+              node --input-type=module -e "
+                import {connect} from './backend/server.mjs';
+                const {client} = connect();
+                try { if (!(await client.db('admin').command({hello: 1})).isWritablePrimary) process.exitCode = 1; }
+                finally { await client.close(); }
+              "; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [[ "$ready" == 0 ]]; then
+            docker logs shared-ledger-ci-mongo-1
+            exit 1
+          fi
+          LEDGER_LIVE_TEST=1 npm --prefix backend test
+          node backend/server.mjs >"$RUNNER_TEMP/shared-ledger-api.log" 2>&1 &
+          for attempt in {1..15}; do
+            if curl -fsS http://127.0.0.1:8793/health >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/shared-ledger-api.log"
+          exit 1
+      - name: Enable KVM for the Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            flutter test --no-pub integration_test -d emulator-5554
+            flutter test --no-pub integration_test -d emulator-5554 --dart-define=LEDGER_MODE=mongo --dart-define=LEDGER_API_URL=http://10.0.2.2:8793/
+
+  publish-preview:
+    name: Record verified preview
+    if: github.event_name != 'pull_request' && contains(fromJSON('["main", "dev", "test"]'), github.ref_name)
+    needs: [verify, integration]
+    runs-on: ubuntu-24.04
+    environment: ${{ github.ref_name }}
+    steps:
+      - run: printf 'The checked Android demo APK is available under Artifacts.\n' >> "$GITHUB_STEP_SUMMARY"

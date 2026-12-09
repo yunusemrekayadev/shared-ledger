@@ -1,0 +1,118 @@
+{
+  "@@locale": "en",
+  "app": "Shared Ledger",
+  "overview": "Overview",
+  "activity": "Activity",
+  "balances": "Balances",
+  "settings": "Settings",
+  "refresh": "Refresh ledger",
+  "appearance": "Appearance",
+  "language": "Language",
+  "system": "System",
+  "light": "Light",
+  "dark": "Dark",
+  "demo": "Demo group",
+  "totalSpent": "Total spent",
+  "groupBalance": "Group balances",
+  "recent": "Recent activity",
+  "allActivity": "See all",
+  "addExpense": "Add expense",
+  "emptyActivity": "New expenses and repayments will appear here.",
+  "emptyBalances": "Everyone is settled up.",
+  "toReceive": "Receives",
+  "toPay": "Owes",
+  "even": "Settled",
+  "suggested": "Suggested repayments",
+  "record": "Record",
+  "recordPayment": "Record repayment",
+  "confirmPayment": "Confirm after the payment has taken place.",
+  "repayment": "Repayment",
+  "payer": "Paid by",
+  "amount": "Amount",
+  "expenseName": "Expense name",
+  "category": "Category",
+  "split": "Split method",
+  "equal": "Equal",
+  "exact": "Exact amounts",
+  "splitAmong": "Split among",
+  "totalShare": "Allocated",
+  "save": "Save expense",
+  "cancel": "Cancel",
+  "close": "Close",
+  "groceries": "Groceries",
+  "dining": "Dining",
+  "travel": "Travel",
+  "home": "Household",
+  "other": "Other",
+  "welcome": "Share expenses with your group",
+  "welcomeBody": "Create a group for a trip, household, or weekend together.",
+  "createGroup": "Create a group",
+  "joinGroup": "Join a group",
+  "groupName": "Group name",
+  "currency": "Currency",
+  "members": "Member names (one per line)",
+  "joinCode": "Group access code",
+  "pasteHint": "Paste the access code from a group member.",
+  "copyCode": "Copy group access code",
+  "codeCopied": "Group access code copied.",
+  "codeExplainer": "Anyone with this code can view and edit this group.",
+  "leaveGroup": "Disconnect this device",
+  "leaveExplainer": "The group stays available on other devices. Keep the access code to reconnect.",
+  "disconnect": "Disconnect",
+  "loading": "Loading ledger",
+  "pending": "A change may have been saved. Retry to confirm it.",
+  "retry": "Retry",
+  "stale": "Showing the last saved ledger. Connect to make changes.",
+  "unavailable": "Could not reach the ledger.",
+  "missing": "We couldn’t find a group with this access code.",
+  "invalid": "Check the entered information and try again.",
+  "mismatch": "This retry doesn’t match the original request.",
+  "auth": "This group access code is invalid.",
+  "storage": "Could not access protected storage on this device.",
+  "limit": "This group has reached its entry limit.",
+  "balanceChanged": "Balances changed. Review the updated repayment suggestions.",
+  "fixSplit": "Enter valid shares that add up to the expense total.",
+  "invalidAmount": "Enter a positive amount with at most two decimal places.",
+  "invalidName": "Enter a name.",
+  "invalidMembers": "Enter two to eight distinct names.",
+  "simulateOffline": "Simulate an offline connection",
+  "configError": "The ledger endpoint is misconfigured.",
+  "saved": "Entry saved.",
+  "expenseCount": "{count, plural, =1{1 expense} other{{count} expenses}}",
+  "memberCount": "{count, plural, =1{1 member} other{{count} members}}",
+  "paidBy": "Paid by {name}",
+  "transfer": "{from} to {to}",
+  "recentLimit": "Showing the 50 latest entries.",
+  "entryDetails": "Entry details",
+  "@expenseCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@memberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@paidBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@transfer": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  }
+}

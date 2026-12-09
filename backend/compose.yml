@@ -1,0 +1,10 @@
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "ledger-rs", "--bind_ip_all"]
+    ports:
+      - "127.0.0.1:12718:27017"
+    volumes:
+      - ledger_data:/data/db
+volumes:
+  ledger_data:
