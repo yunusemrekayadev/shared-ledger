@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:shared_ledger/features/ledger/presentation/widgets.dart';
 import 'package:shared_ledger/main.dart' as app;
 
 void main() {
@@ -44,14 +45,18 @@ void main() {
 }
 
 Future<void> _tapScroll(WidgetTester tester, Finder target) async {
-  await tester.scrollUntilVisible(
-    target,
-    100,
-    scrollable: find.byType(Scrollable).first,
-  );
-  await Scrollable.ensureVisible(tester.element(target), alignment: .5);
+  FocusManager.instance.primaryFocus?.unfocus();
   await tester.pumpAndSettle();
-  await tester.tap(target);
+  final pageScroll = find
+      .descendant(of: find.byType(PageBody), matching: find.byType(Scrollable))
+      .first;
+  final visible = target.hitTestable();
+  for (var attempt = 0; attempt < 20 && visible.evaluate().isEmpty; attempt++) {
+    await tester.drag(pageScroll, const Offset(0, -90));
+    await tester.pumpAndSettle();
+  }
+  expect(visible, findsOneWidget);
+  await tester.tap(visible);
   await tester.pumpAndSettle();
 }
 
