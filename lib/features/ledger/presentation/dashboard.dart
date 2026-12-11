@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/ledger.dart';
 import 'controller.dart';
@@ -19,9 +20,13 @@ class LedgerShell extends ConsumerWidget {
     final ledger = state.ledger;
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          text.app,
-          style: const TextStyle(fontWeight: FontWeight.w800),
+        titleSpacing: 16,
+        title: Row(
+          children: [
+            const LedgerMark(),
+            const SizedBox(width: 10),
+            Flexible(child: Text(text.app, overflow: TextOverflow.ellipsis)),
+          ],
         ),
         actions: [
           if (state.session != null)
@@ -45,17 +50,12 @@ class LedgerShell extends ConsumerWidget {
                     !state.busy &&
                     state.protected) ...[
                   const SizedBox(height: 30),
-                  Icon(
-                    Icons.groups_outlined,
-                    size: 70,
-                    color: Theme.of(context).colorScheme.primary,
-                  ),
+                  const Center(child: LedgerMark(size: 84)),
                   const SizedBox(height: 20),
                   Text(
                     text.welcome,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.headlineMedium
-                        ?.copyWith(fontWeight: FontWeight.w800),
+                    style: Theme.of(context).textTheme.headlineMedium,
                   ),
                   const SizedBox(height: 10),
                   Text(text.welcomeBody, textAlign: TextAlign.center),
@@ -66,9 +66,10 @@ class LedgerShell extends ConsumerWidget {
                     label: Text(text.createGroup),
                   ),
                   const SizedBox(height: 8),
-                  OutlinedButton(
+                  OutlinedButton.icon(
                     onPressed: () => context.push('/join'),
-                    child: Text(text.joinGroup),
+                    icon: const Icon(Icons.key_rounded),
+                    label: Text(text.joinGroup),
                   ),
                 ],
               ],
@@ -92,10 +93,12 @@ class LedgerShell extends ConsumerWidget {
                 ),
                 NavigationDestination(
                   icon: const Icon(Icons.receipt_long_outlined),
+                  selectedIcon: const Icon(Icons.receipt_long),
                   label: text.activity,
                 ),
                 NavigationDestination(
                   icon: const Icon(Icons.account_balance_wallet_outlined),
+                  selectedIcon: const Icon(Icons.account_balance_wallet),
                   label: text.balances,
                 ),
               ],
@@ -151,83 +154,105 @@ class _Overview extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final dark = theme.brightness == Brightness.dark;
+    final palette = context.ledgerPalette;
     return PageBody(
       children: [
         _Connection(state),
-        Text(
-          ledger.name,
-          style: theme.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            letterSpacing: -1,
-          ),
-        ),
-        const SizedBox(height: 3),
-        Text(
-          demo
-              ? '${text.demo} · ${text.memberCount(ledger.members.length)}'
-              : text.memberCount(ledger.members.length),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 15),
-        DecoratedBox(
+        Container(
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(26),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: dark
-                  ? const [Color(0xff362a55), Color(0xff53376c)]
-                  : const [Color(0xff261d48), Color(0xff47325e)],
-            ),
+            borderRadius: BorderRadius.circular(28),
+            gradient: palette.hero,
+            boxShadow: [
+              BoxShadow(
+                color: palette.heroStart.withValues(alpha: 0.28),
+                blurRadius: 24,
+                offset: const Offset(0, 10),
+              ),
+            ],
           ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(21, 21, 21, 18),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
+          child: Stack(
+            children: [
+              Positioned(
+                right: -34,
+                bottom: -40,
+                child: Icon(
+                  Icons.groups_rounded,
+                  size: 170,
+                  color: palette.onHero.withValues(alpha: 0.07),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(22, 20, 22, 20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Expanded(
-                      child: Text(
-                        text.totalSpent,
-                        style: const TextStyle(
-                          color: Color(0xffefe2ff),
-                          fontWeight: FontWeight.w600,
-                        ),
+                    Text(
+                      ledger.name,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: palette.onHero,
                       ),
                     ),
-                    const Icon(
-                      Icons.account_balance_wallet_outlined,
-                      color: Color(0xffffc891),
+                    const SizedBox(height: 2),
+                    Text(
+                      demo
+                          ? '${text.demo} · ${text.memberCount(ledger.members.length)}'
+                          : text.memberCount(ledger.members.length),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: palette.onHeroMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            text.totalSpent,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: palette.onHeroMuted,
+                            ),
+                          ),
+                        ),
+                        Icon(
+                          Icons.account_balance_wallet_outlined,
+                          color: palette.accent,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      money(context, ledger.currency, ledger.total),
+                      style: theme.textTheme.displaySmall?.copyWith(
+                        color: palette.onHero,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        _HeroChip(
+                          icon: Icons.receipt_long_outlined,
+                          label: text.expenseCount(ledger.expenseCount),
+                        ),
+                        for (final name in ledger.members.take(4))
+                          _HeroChip(label: name),
+                      ],
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  money(context, ledger.currency, ledger.total),
-                  style: theme.textTheme.displaySmall?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -1.4,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  text.expenseCount(ledger.expenseCount),
-                  style: const TextStyle(color: Color(0xffefe2ff)),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: 13),
+        const SizedBox(height: 14),
         FilledButton.icon(
           key: const Key('new-expense'),
+          style: FilledButton.styleFrom(minimumSize: const Size(64, 54)),
           onPressed: state.canWrite ? () => context.push('/expense') : null,
-          icon: const Icon(Icons.add),
+          icon: const Icon(Icons.add_rounded),
           label: Text(text.addExpense),
         ),
         SectionTitle(
@@ -237,9 +262,78 @@ class _Overview extends StatelessWidget {
             child: Text(text.allActivity),
           ),
         ),
-        if (ledger.entries.isEmpty) Text(text.emptyActivity),
+        if (ledger.entries.isEmpty) _Empty(text.emptyActivity),
         for (final entry in ledger.entries.take(3)) EntryTile(entry, ledger),
       ],
+    );
+  }
+}
+
+class _HeroChip extends StatelessWidget {
+  const _HeroChip({required this.label, this.icon});
+  final String label;
+  final IconData? icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.ledgerPalette;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.onHero.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icon case final icon?) ...[
+              Icon(icon, size: 14, color: palette.onHero),
+              const SizedBox(width: 5),
+            ],
+            Text(
+              label,
+              style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                color: palette.onHero,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Empty extends StatelessWidget {
+  const _Empty(this.message);
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 24),
+      child: Column(
+        children: [
+          CircleAvatar(
+            radius: 30,
+            backgroundColor: theme.colorScheme.primaryContainer,
+            child: Icon(
+              Icons.receipt_long_outlined,
+              color: theme.colorScheme.onPrimaryContainer,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -256,7 +350,7 @@ class _Activity extends StatelessWidget {
       heading: text.activity,
       children: [
         _Connection(state),
-        if (ledger.entries.isEmpty) Text(text.emptyActivity),
+        if (ledger.entries.isEmpty) _Empty(text.emptyActivity),
         for (final entry in ledger.entries) EntryTile(entry, ledger),
         if (ledger.revision > 50) Text(text.recentLimit),
       ],
@@ -317,24 +411,58 @@ class _Balances extends ConsumerWidget {
         for (final (id, balance) in ledger.balances.indexed)
           BalanceTile(ledger.members[id], balance, ledger.currency),
         SectionTitle(text.suggested),
-        if (transfers.isEmpty) Text(text.emptyBalances),
+        if (transfers.isEmpty) _Empty(text.emptyBalances),
         for (final transfer in transfers)
           Card(
-            elevation: 0,
-            child: ListTile(
-              title: Text(
-                text.transfer(
-                  ledger.member(transfer.from),
-                  ledger.member(transfer.to),
-                ),
-              ),
-              subtitle: Text(money(context, ledger.currency, transfer.amount)),
-              trailing: TextButton(
-                key: ValueKey('repay-${transfer.from}-${transfer.to}'),
-                onPressed: state.canWrite
-                    ? () => _record(context, ref, transfer)
-                    : null,
-                child: Text(text.record),
+            margin: const EdgeInsets.only(bottom: 10),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              child: Row(
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.tertiaryContainer,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      Icons.east_rounded,
+                      color: Theme.of(context).colorScheme.onTertiaryContainer,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          text.transfer(
+                            ledger.member(transfer.from),
+                            ledger.member(transfer.to),
+                          ),
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          money(context, ledger.currency, transfer.amount),
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.w800),
+                        ),
+                      ],
+                    ),
+                  ),
+                  FilledButton.tonal(
+                    key: ValueKey('repay-${transfer.from}-${transfer.to}'),
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(48, 44),
+                    ),
+                    onPressed: state.canWrite
+                        ? () => _record(context, ref, transfer)
+                        : null,
+                    child: Text(text.record),
+                  ),
+                ],
               ),
             ),
           ),

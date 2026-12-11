@@ -114,5 +114,10 @@
         "type": "String"
       }
     }
-  }
+  },
+  "expenseDetails": "Expense details",
+  "preferences": "Preferences",
+  "demoTools": "Demo controls",
+  "groupDetails": "Group details",
+  "membersHint": "One name per line, 2 to 8 members."
 }

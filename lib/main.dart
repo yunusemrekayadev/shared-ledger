@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/config.dart';
 import 'core/preferences.dart';
+import 'core/theme.dart';
 import 'features/ledger/presentation/dashboard.dart';
 import 'features/ledger/presentation/expense_page.dart';
 import 'features/ledger/presentation/group_pages.dart';
@@ -99,31 +100,8 @@ class _SharedLedgerAppState extends ConsumerState<SharedLedgerApp> {
       supportedLocales: AppLocalizations.supportedLocales,
       locale: Locale(appearance.language),
       themeMode: appearance.theme,
-      theme: _theme(Brightness.light),
-      darkTheme: _theme(Brightness.dark),
+      theme: buildLedgerTheme(Brightness.light),
+      darkTheme: buildLedgerTheme(Brightness.dark),
     );
   }
-}
-
-ThemeData _theme(Brightness brightness) {
-  final light = brightness == Brightness.light;
-  final colors = ColorScheme.fromSeed(
-    seedColor: const Color(0xff66539a),
-    brightness: brightness,
-    surface: light ? const Color(0xfffaf8ff) : const Color(0xff1a1721),
-    secondaryContainer: light
-        ? const Color(0xffece4f7)
-        : const Color(0xff403450),
-    tertiary: light ? const Color(0xff275e50) : const Color(0xff91d4bf),
-  );
-  return ThemeData(
-    useMaterial3: true,
-    colorScheme: colors,
-    inputDecorationTheme: const InputDecorationTheme(
-      border: OutlineInputBorder(),
-    ),
-    cardTheme: CardThemeData(
-      color: light ? const Color(0xfff1ecf9) : const Color(0xff272230),
-    ),
-  );
 }

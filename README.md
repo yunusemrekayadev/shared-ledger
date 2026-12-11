@@ -4,9 +4,35 @@ Shared Ledger helps a household, travel group, or group of friends split shared 
 
 [![Shared Ledger CI](https://github.com/yunusemrekayadev/shared-ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/yunusemrekayadev/shared-ledger/actions/workflows/ci.yml)
 
-| Group overview | Balances and repayments |
+## Screenshots
+
+### Light theme
+
+| Group overview | Activity | Balances and repayments |
+| --- | --- | --- |
+| <img src="docs/screenshots/overview.png" width="200" alt="Group overview with the plum total-spent card and recent activity"> | <img src="docs/screenshots/activity.png" width="200" alt="Activity list with category-tinted expense cards"> | <img src="docs/screenshots/balances.png" width="200" alt="Member balances with owed and receivable colors and suggested repayments"> |
+
+| Add expense | Settings |
 | --- | --- |
-| <img src="docs/screenshots/overview.png" alt="Shared Ledger group overview with the total spent and recent expenses" width="300"> | <img src="docs/screenshots/balances.png" alt="Shared Ledger balances by member with suggested repayments" width="300"> |
+| <img src="docs/screenshots/expense.png" width="200" alt="Expense form with detail and split cards and a segmented split control"> | <img src="docs/screenshots/settings.png" width="200" alt="Settings with preferences and demo controls"> |
+
+### Dark theme
+
+| Group overview | Activity | Balances and repayments |
+| --- | --- | --- |
+| <img src="docs/screenshots/overview-dark.png" width="200" alt="Group overview with the plum total-spent card and recent activity in the dark theme"> | <img src="docs/screenshots/activity-dark.png" width="200" alt="Activity list with category-tinted expense cards in the dark theme"> | <img src="docs/screenshots/balances-dark.png" width="200" alt="Member balances with owed and receivable colors and suggested repayments in the dark theme"> |
+
+| Add expense | Settings |
+| --- | --- |
+| <img src="docs/screenshots/expense-dark.png" width="200" alt="Expense form with detail and split cards and a segmented split control in the dark theme"> | <img src="docs/screenshots/settings-dark.png" width="200" alt="Settings with preferences and demo controls in the dark theme"> |
+
+### Turkish
+
+| Genel bakış | Harcama ekle | Hareketler (koyu) | Ayarlar (koyu) |
+| --- | --- | --- | --- |
+| <img src="docs/screenshots/overview-tr.png" width="200" alt="Turkish group overview"> | <img src="docs/screenshots/expense-tr.png" width="200" alt="Turkish expense form"> | <img src="docs/screenshots/activity-tr-dark.png" width="200" alt="Turkish activity in the dark theme"> | <img src="docs/screenshots/settings-tr-dark.png" width="200" alt="Turkish settings in the dark theme"> |
+
+Every screen is also captured as `*-tr.png` and `*-tr-dark.png` in [`docs/screenshots`](docs/screenshots).
 
 ## Features
 
@@ -16,6 +42,15 @@ Shared Ledger helps a household, travel group, or group of friends split shared 
 - Review the last 50 entries, including the exact allocation on each expense. Group totals and balances cover the full ledger.
 - Read the last synced ledger offline. A saved pending write can be retried after restarting the app with the original request key.
 - Use English or Turkish with light, dark, or system appearance. The Material 3 layout supports narrow screens and uses semantic labels for navigation and status messages.
+
+## Design and theming
+
+The interface uses Material 3 with a plum and amethyst palette, a warm gold accent, mint for money a member will receive, and coral for money a member still owes. All tokens live in [`lib/core/theme.dart`](lib/core/theme.dart).
+
+- `buildLedgerTheme(Brightness)` derives the color scheme from an amethyst seed (`#5B4596`) with tuned cool surfaces and styles cards, filled inputs, buttons, segmented buttons, checkboxes, bottom sheets, dialogs, the navigation bar, and snack bars in one place.
+- The `LedgerPalette` theme extension holds the hero gradient, the gold accent, positive and negative balance colors, and a color for each expense category. Each token has a light and a dark value, and screens read it with `context.ledgerPalette`.
+- The overview opens with a gradient card that shows the group, total spent, expense count, and members. Activity rows use category-tinted icons, balances are color-coded by direction, and the expense, group, and settings forms are grouped into titled section cards.
+- Appearance follows the system by default and can be fixed to Light or Dark in **Settings**. English and Turkish strings live in `lib/l10n/app_en.arb` and `lib/l10n/app_tr.arb`. Run `flutter gen-l10n` after editing them.
 
 ## Stack and architecture
 

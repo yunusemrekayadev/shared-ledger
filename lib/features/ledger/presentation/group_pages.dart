@@ -66,66 +66,90 @@ class _SetupPageState extends ConsumerState<SetupPage> {
             if (state.issue case final issue?)
               StatusCard(issueText(text, issue)),
             if (widget.create) ...[
-              TextFormField(
-                key: const Key('group-name'),
-                controller: _name,
-                maxLength: 60,
-                decoration: InputDecoration(
-                  labelText: text.groupName,
-                  counterText: '',
-                ),
-                validator: (value) =>
-                    (value ?? '').trim().isEmpty ? text.invalidName : null,
-              ),
-              const SizedBox(height: 12),
-              TextFormField(
-                key: const Key('group-members'),
-                controller: _members,
-                maxLength: 272,
-                minLines: 4,
-                maxLines: 8,
-                decoration: InputDecoration(
-                  labelText: text.members,
-                  counterText: '',
-                ),
-                validator: (value) {
-                  final names = _names;
-                  return names.length < 2 ||
-                          names.length > 8 ||
-                          names.any((name) => name.length > 32) ||
-                          names
-                                  .map((name) => name.toLowerCase())
-                                  .toSet()
-                                  .length !=
-                              names.length
-                      ? text.invalidMembers
-                      : null;
-                },
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                initialValue: _currency,
-                decoration: InputDecoration(labelText: text.currency),
-                items: [
-                  for (final currency in currencies)
-                    DropdownMenuItem(value: currency, child: Text(currency)),
+              SectionCard(
+                icon: Icons.groups_outlined,
+                title: text.groupDetails,
+                children: [
+                  TextFormField(
+                    key: const Key('group-name'),
+                    controller: _name,
+                    maxLength: 60,
+                    decoration: InputDecoration(
+                      labelText: text.groupName,
+                      counterText: '',
+                    ),
+                    validator: (value) =>
+                        (value ?? '').trim().isEmpty ? text.invalidName : null,
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('group-members'),
+                    controller: _members,
+                    maxLength: 272,
+                    minLines: 4,
+                    maxLines: 8,
+                    decoration: InputDecoration(
+                      labelText: text.members,
+                      helperText: text.membersHint,
+                      alignLabelWithHint: true,
+                      counterText: '',
+                    ),
+                    validator: (value) {
+                      final names = _names;
+                      return names.length < 2 ||
+                              names.length > 8 ||
+                              names.any((name) => name.length > 32) ||
+                              names
+                                      .map((name) => name.toLowerCase())
+                                      .toSet()
+                                      .length !=
+                                  names.length
+                          ? text.invalidMembers
+                          : null;
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  DropdownButtonFormField<String>(
+                    initialValue: _currency,
+                    decoration: InputDecoration(
+                      labelText: text.currency,
+                      prefixIcon: const Icon(Icons.currency_exchange_rounded),
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    items: [
+                      for (final currency in currencies)
+                        DropdownMenuItem(
+                          value: currency,
+                          child: Text(currency),
+                        ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) setState(() => _currency = value);
+                    },
+                  ),
                 ],
-                onChanged: (value) {
-                  if (value != null) setState(() => _currency = value);
-                },
               ),
             ] else ...[
-              Text(text.pasteHint),
-              const SizedBox(height: 12),
-              TextFormField(
-                key: const Key('join-code'),
-                controller: _code,
-                autocorrect: false,
-                enableSuggestions: false,
-                obscureText: true,
-                decoration: InputDecoration(labelText: text.joinCode),
-                validator: (value) =>
-                    validKey((value ?? '').trim()) ? null : text.auth,
+              SectionCard(
+                icon: Icons.key_rounded,
+                title: text.joinCode,
+                children: [
+                  Text(text.pasteHint),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    key: const Key('join-code'),
+                    controller: _code,
+                    autocorrect: false,
+                    enableSuggestions: false,
+                    obscureText: true,
+                    decoration: InputDecoration(
+                      labelText: text.joinCode,
+                      prefixIcon: const Icon(Icons.vpn_key_outlined),
+                    ),
+                    validator: (value) =>
+                        validKey((value ?? '').trim()) ? null : text.auth,
+                  ),
+                ],
               ),
             ],
             const SizedBox(height: 14),
@@ -133,6 +157,7 @@ class _SetupPageState extends ConsumerState<SetupPage> {
               LinearProgressIndicator(semanticsLabel: text.loading),
             FilledButton(
               key: const Key('group-submit'),
+              style: FilledButton.styleFrom(minimumSize: const Size(64, 54)),
               onPressed: state.busy || !state.protected ? null : _submit,
               child: Text(action),
             ),
@@ -157,47 +182,74 @@ class SettingsPage extends ConsumerWidget {
       appBar: AppBar(title: Text(text.settings), leading: _back(context)),
       body: PageBody(
         children: [
-          DropdownButtonFormField<ThemeMode>(
-            initialValue: appearance.theme,
-            decoration: InputDecoration(labelText: text.appearance),
-            items: [
-              DropdownMenuItem(
-                value: ThemeMode.system,
-                child: Text(text.system),
+          SectionCard(
+            icon: Icons.tune_rounded,
+            title: text.preferences,
+            children: [
+              DropdownButtonFormField<ThemeMode>(
+                initialValue: appearance.theme,
+                decoration: InputDecoration(
+                  labelText: text.appearance,
+                  prefixIcon: const Icon(Icons.palette_outlined),
+                ),
+                borderRadius: BorderRadius.circular(16),
+                items: [
+                  DropdownMenuItem(
+                    value: ThemeMode.system,
+                    child: Text(text.system),
+                  ),
+                  DropdownMenuItem(
+                    value: ThemeMode.light,
+                    child: Text(text.light),
+                  ),
+                  DropdownMenuItem(
+                    value: ThemeMode.dark,
+                    child: Text(text.dark),
+                  ),
+                ],
+                onChanged: (value) async {
+                  if (value != null &&
+                      !await settings.setTheme(value) &&
+                      context.mounted) {
+                    _toast(context, text.storage);
+                  }
+                },
               ),
-              DropdownMenuItem(value: ThemeMode.light, child: Text(text.light)),
-              DropdownMenuItem(value: ThemeMode.dark, child: Text(text.dark)),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                initialValue: appearance.language,
+                decoration: InputDecoration(
+                  labelText: text.language,
+                  prefixIcon: const Icon(Icons.translate_rounded),
+                ),
+                borderRadius: BorderRadius.circular(16),
+                items: const [
+                  DropdownMenuItem(value: 'en', child: Text('English')),
+                  DropdownMenuItem(value: 'tr', child: Text('Türkçe')),
+                ],
+                onChanged: (value) async {
+                  if (value != null &&
+                      !await settings.setLanguage(value) &&
+                      context.mounted) {
+                    _toast(context, text.storage);
+                  }
+                },
+              ),
             ],
-            onChanged: (value) async {
-              if (value != null &&
-                  !await settings.setTheme(value) &&
-                  context.mounted) {
-                _toast(context, text.storage);
-              }
-            },
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<String>(
-            initialValue: appearance.language,
-            decoration: InputDecoration(labelText: text.language),
-            items: const [
-              DropdownMenuItem(value: 'en', child: Text('English')),
-              DropdownMenuItem(value: 'tr', child: Text('Türkçe')),
-            ],
-            onChanged: (value) async {
-              if (value != null &&
-                  !await settings.setLanguage(value) &&
-                  context.mounted) {
-                _toast(context, text.storage);
-              }
-            },
           ),
           if (controller.demo)
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(text.simulateOffline),
-              value: !state.fresh && state.issue == LedgerIssue.unavailable,
-              onChanged: state.busy ? null : controller.offline,
+            SectionCard(
+              icon: Icons.science_outlined,
+              title: text.demoTools,
+              children: [
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: const Icon(Icons.wifi_off_rounded),
+                  title: Text(text.simulateOffline),
+                  value: !state.fresh && state.issue == LedgerIssue.unavailable,
+                  onChanged: state.busy ? null : controller.offline,
+                ),
+              ],
             )
           else if (state.session case final session?) ...[
             if (session.ledger != null) ...[

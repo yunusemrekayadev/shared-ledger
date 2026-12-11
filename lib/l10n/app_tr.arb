@@ -83,5 +83,10 @@
   "paidBy": "Ödeyen {name}",
   "transfer": "{from} → {to}",
   "recentLimit": "Son 50 kayıt gösteriliyor.",
-  "entryDetails": "Kayıt ayrıntıları"
+  "entryDetails": "Kayıt ayrıntıları",
+  "expenseDetails": "Harcama bilgileri",
+  "preferences": "Tercihler",
+  "demoTools": "Demo kontrolleri",
+  "groupDetails": "Grup bilgileri",
+  "membersHint": "Her satıra bir isim, 2 ile 8 üye."
 }
